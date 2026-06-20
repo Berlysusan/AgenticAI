@@ -58,4 +58,3 @@ if user_prompt := st.chat_input("e.g., Run regression suite or Check web UI for 
             import os
 
 
-#'''export ANTHROPIC_API_KEY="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"'''
