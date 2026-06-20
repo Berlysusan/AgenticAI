@@ -55,6 +55,6 @@ if user_prompt := st.chat_input("e.g., Run regression suite or Check web UI for 
             # Show output
             st.markdown(agent_output)
             st.session_state.messages.append({"role": "assistant", "content": agent_output})
-            import os
+
 
 
