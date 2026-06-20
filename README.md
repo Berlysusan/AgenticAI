@@ -95,3 +95,7 @@ To save changes locally to your Git log:
 git add .
 git commit -m "Your descriptive commit message"
 ```
+## System Architecture & End-to-End Flow
+
+This application coordinates three separate technical layers: the User Interface (Streamlit), the Core Agent Lifecycle Framework (`mcp-agent`), and the LLM Orchestrator (Anthropic Claude API).
+[ User UI ] ──(Streamlit Session)──> [ core_agent.py ] ──(MCP Server Protocol)──> [ Context Tools ]│                                     │└─────────────(Async Loop)────────────┼──(Secure Token)──> [ Anthropic Claude API ]
