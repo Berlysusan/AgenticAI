@@ -1,4 +1,4 @@
-# My MCP Agent App
+# MCP Agent App for Test Automation
 
 An experimental AI agent web application built using Streamlit, powered by the Lastmile AI `mcp-agent` framework and the Anthropic Claude API via the Model Context Protocol (MCP).
 
