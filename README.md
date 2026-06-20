@@ -100,7 +100,7 @@ This application coordinates three separate technical layers: the User Interface
 
 [ User UI ] ──(Streamlit Session)──> [ core_agent.py ] ──(MCP Server Protocol)──> [ Context Tools ]││└─────────────(Async Loop)────────────┼──(Secure Token)──> [ Anthropic Claude API ]
 
- The Lifecycle Flow: Step-by-Step[Terminal Command] 
+ The Lifecycle Flow: Step-by-Step
        │
        ▼
  1. app.py (Entry) ────>  2. core_agent.py (Build)
@@ -121,15 +121,24 @@ This application coordinates three separate technical layers: the User Interface
        │
        ▼
  5. App Shutdown (Exit) ──> Releases Server Sockets
+
+
+
 1. The Entry Point (app.py - Startup)
 
 When you run python -m streamlit run app.py, Streamlit initializes its web server and executes app.py from top to bottom.Imports Layer: The script imports streamlit to handle UI elements and asyncio because the mcp-agent backend relies on asynchronous Python features to stream data.The Bridge Call: It executes from core_agent import initialize_testing_agent, app. This instantly pauses app.py for a brief split-second to run the logic inside core_agent.py.
 
 2. The Setup Phase (core_agent.py)
-   This file acts as the architect. It creates the agent and prepares the connection rules, but does not start chatting yet.app = MCPApp(name="..."): This instantiates the core container object. It acts as the local orchestrator, preparing the system to spin up sub-processes or handle incoming/outgoing JSON-RPC tool schemas.def initialize_testing_agent(): When called by the frontend, this function instantiates the Agent object from the SDK. It bundles together:The system instructions (how the AI should behave).The target model layout.Internal mechanisms that seek out the ANTHROPIC_API_KEY system environment variable to authorize connection handshakes.
+   
+This file acts as the architect. It creates the agent and prepares the connection rules, but does not start chatting yet.app = MCPApp(name="..."): This instantiates the core container object. It acts as the local orchestrator, preparing the system to spin up sub-processes or handle incoming/outgoing JSON-RPC tool schemas.def initialize_testing_agent(): When called by the frontend, this function instantiates the Agent object from the SDK. It bundles together:The system instructions (how the AI should behave).The target model layout.Internal mechanisms that seek out the ANTHROPIC_API_KEY system environment variable to authorize connection handshakes.
+
 3. The Runtime Engine (app.py - Core Execution)
-   Control returns to app.py to draw the webpage and open a communication channel.UI Rendering: Code snippets like st.title() and st.chat_input() render the graphical components onto your browser window at localhost:8501.The Async Bridge (asyncio.run(main())): Streamlit is inherently synchronous, but mcp-agent is asynchronous. This command spins up a temporary background worker loop so they can talk to each other without freezing your browser window.The Context Manager (async with app.run() as agent_app:): This is a critical safety valve. The async with syntax tells Python: "Open up all necessary network sockets, connect to any registered local or remote MCP servers, and keep them alive while this block is running."
-5. The Interaction Loop (User Input)
-   The app sits silently until you interact with it.User Input: You type a message into st.chat_input(). Streamlit catches the string, detects a state change, and immediately re-runs app.py from top to bottom to update the UI.Token Handshake: Inside the active app.run() context block, the agent passes your text prompt to the Anthropic API.Tool Evaluation & Reply: If Claude requests a tool execution, mcp-agent runs it in the background, passes the data back to Claude, and streams the final text blocks into Streamlit's st.write() modules line-by-line.
-   6. The Exit Point (app.py - Shutdown)
-   7. When you close your browser or hit Ctrl + C in your Windows command prompt:Context Collapse: Python drops out of the async with app.run() block.Cleanup Handshake: The __aexit__ function inside the MCPApp object triggers automatically. It systematically kills any running background server sub-processes, tears down open network ports, flushes out lingering memory caches, and safely exits back to your clean Windows terminal.
+   
+Control returns to app.py to draw the webpage and open a communication channel.UI Rendering: Code snippets like st.title() and st.chat_input() render the graphical components onto your browser window at localhost:8501.The Async Bridge (asyncio.run(main())): Streamlit is inherently synchronous, but mcp-agent is asynchronous. This command spins up a temporary background worker loop so they can talk to each other without freezing your browser window.The Context Manager (async with app.run() as agent_app:): This is a critical safety valve. The async with syntax tells Python: "Open up all necessary network sockets, connect to any registered local or remote MCP servers, and keep them alive while this block is running."
+
+4. The Interaction Loop (User Input)
+   
+The app sits silently until you interact with it.User Input: You type a message into st.chat_input(). Streamlit catches the string, detects a state change, and immediately re-runs app.py from top to bottom to update the UI.Token Handshake: Inside the active app.run() context block, the agent passes your text prompt to the Anthropic API.Tool Evaluation & Reply: If Claude requests a tool execution, mcp-agent runs it in the background, passes the data back to Claude, and streams the final text blocks into Streamlit's st.write() modules line-by-line.
+
+5.The Exit Point (app.py - Shutdown)
+When you close your browser or hit Ctrl + C in your Windows command prompt:Context Collapse: Python drops out of the async with app.run() block.Cleanup Handshake: The __aexit__ function inside the MCPApp object triggers automatically. It systematically kills any running background server sub-processes, tears down open network ports, flushes out lingering memory caches, and safely exits back to your clean Windows terminal.
